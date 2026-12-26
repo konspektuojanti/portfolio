@@ -1,50 +1,64 @@
-:root{--red:#850018}
+/* wind speed scale, always in this order: violet, blue, cyan, green, yellow, orange, red, magenta.
+   Each kind of page takes one stretch of it. --b is its dot colour. */
+.t-home{--g:#6000f0,#0040ff,#00c0ff,#00e8c0,#00f000,#ffff00,#ffb000,#e06000,#b01020,#e0007a;--b:#00e8c0}
+.t-a{--g:#6000f0,#3000ff,#0040ff,#0090ff,#00c0ff;--b:#0090ff}
+.t-p{--g:#00c0ff,#00e8e8,#00e8a0,#00e860,#00f000;--b:#00e860}
+.t-e{--g:#ffff00,#ffe000,#ffc800,#ffa000,#e87800;--b:#ffc800}
+.t-o{--g:#e06000,#c83020,#b01020,#b00050,#e0007a;--b:#e0007a}
+.t-ae{--g:#0090ff,#00e8c0,#00f000,#ffff00,#ffa000;--b:#00f000}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:#000;font:18px/1.5 Carlito,Calibri,sans-serif}
-a{color:var(--red);font-weight:700;text-decoration:none}
-a:focus-visible{outline:3px dashed var(--red);outline-offset:3px}
-header{border-bottom:3px solid var(--red);border-radius:0 0 50% 40%/0 0 10px 7px}
-nav{display:flex;justify-content:space-between;padding:16px 6vw}
-.m{display:none}
-main{max-width:900px;margin:auto;padding:24px;min-height:70vh}
-footer{text-align:center;color:var(--red);padding:32px}
-h1{line-height:1.1}h1 small{display:block;font-size:18px}
-p{max-width:70ch;white-space:pre-line}
-/* metro line */
-.line{list-style:none;margin:0;padding:8px 6vw 16px;display:flex;overflow-x:auto}
-.line li{flex:1 0 140px;position:relative;padding-top:26px;text-align:center}
-.line li::before{content:"";position:absolute;top:10px;left:0;right:0;height:3px;background:#000}
-.line a{display:block;color:#000}
-.line a::before{content:"";position:absolute;top:2px;left:calc(50% - 10px);width:20px;height:20px;border:5px solid var(--red);border-radius:50%;background:#fff}
-.line a.here::before{background:var(--red)}
+body{margin:0;min-height:100vh;color:#090c05;font:18px/1.4 Carlito,Calibri,sans-serif;cursor:url(cursor.png) 45 3,auto;}
+#sky{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1}
+a{color:inherit;font-weight:700;text-decoration:none;cursor:url(cursor.png) 45 3,pointer}
+a:focus-visible{outline:3px dashed #090c05}
+nav,main,#metro .line,footer{background:#fff}
+nav{display:flex;justify-content:space-between;padding:14px 6vw;font-size:22px}
+main{max-width:900px;margin:32px auto;padding:24px}
+footer{width:max-content;margin:32px auto;padding:2px 12px}
+h1{line-height:1.1}p{white-space:pre-line;max-width:70ch}
+.key{display:flex;flex-wrap:wrap;gap:8px}.key span{background:var(--b);padding:2px 10px;border:2px solid #090c05}
+/* metro line: stations alternate left and right */
+.line{list-style:none;margin:0;padding:0}
+.line li{position:relative;width:50%;padding:0 28px 26px 0;text-align:right}
+.line li:nth-child(even){margin-left:50%;padding:0 0 26px 28px;text-align:left}
+.line li::before{content:"";position:absolute;top:0;bottom:0;right:-3px;width:6px;background:#090c05}
+.line li:nth-child(even)::before{right:auto;left:-3px}
+.line li::after{content:"";position:absolute;top:1px;right:-11px;width:22px;height:22px;border:4px solid #090c05;border-radius:50%;background:var(--b)}
+.line li:nth-child(even)::after{right:auto;left:-11px}
+.line a{display:block}.line a.here{text-decoration:underline 4px}
 .line small{display:block;font-weight:400}
-/* bubbles */
-.bubbles{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:center}
-.bubble{width:280px;aspect-ratio:1;border:4px solid #000;border-radius:50%;display:grid;place-items:center;text-align:center;padding:32px;color:#000;transition:transform .3s}
-.bubble:nth-child(even){width:230px;margin-top:90px}
-.bubble.small{width:160px}
-.bubble:hover{transform:scale(1.1);border-color:var(--red)}
-.zoom{animation:zoom .5s ease-out}
-@keyframes zoom{from{transform:scale(.3);opacity:0}}
-/* project page */
-figure{margin:24px 0}img,iframe{display:block;width:100%}
-iframe{height:80vh;border:3px solid var(--red)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;border:4px solid var(--red);padding:16px}
+.line .minor{font-size:14px;opacity:.75}
+/* small horizontal line on inner pages */
+#metro .line{display:flex;overflow-x:auto;position:relative}
+#metro li{flex:0 0 150px;width:auto;margin:0;padding:30px 6px 10px;text-align:center;font-size:14px}
+#metro li::before{top:9px;bottom:auto;left:0;right:0;width:auto;height:5px}
+#metro li::after{top:1px;left:calc(50% - 11px);right:auto}
+figure{margin:24px 0}img,iframe{display:block;width:100%}iframe{height:80vh;border:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .gallery img{aspect-ratio:4/3;object-fit:cover}
-.missing{border:3px solid var(--red);min-height:140px;display:grid;place-items:center;padding:8px;overflow-wrap:anywhere;text-align:center}
-[data-view=timeline] #metro{display:none}
-/* PHONE: its own layout */
+.missing{border:3px solid var(--b);min-height:140px;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;padding:8px}
+/* PHONE: one line on the left, no line strip, swipe galleries */
 @media(max-width:700px){
- .m{display:inline}#metro{display:none}
- .bubbles{flex-direction:column;gap:0}
- .bubble,.bubble:nth-child(even){width:72vw;margin:-12px 0 0;align-self:flex-start;background:#fff}
- .bubble:nth-child(even){width:62vw;align-self:flex-end}
- .bubble.small{width:40vw}
- main .line{flex-direction:column;padding:0}
- main .line li{flex:none;padding:0 0 40px 44px;text-align:left}
- main .line li::before{top:0;bottom:0;left:9px;width:3px;height:auto}
- main .line a::before{left:0;top:0}
- .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
- .gallery>*{flex:0 0 85%;scroll-snap-align:center}
+ #metro{display:none}main{margin:12px}
+ main .line li{width:auto;margin:0;padding:0 0 26px 34px;text-align:left}
+ main .line li::before{left:8px;right:auto}main .line li::after{left:0;right:auto}
+ .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.gallery>*{flex:0 0 85%;scroll-snap-align:center}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* your fonts: title, subtitle/big text, text, small text */
+@font-face{font-family:MyTitle;src:url(fonts/title.woff2);font-display:swap}
+@font-face{font-family:MyBig;src:url(fonts/cirruscumulus.ttf);font-display:swap}
+@font-face{font-family:MyText;src:url(fonts/text.otf);font-display:swap}
+@font-face{font-family:MySmall;src:url(fonts/small.ttf);font-display:swap}
+body{font-family:MyText,Carlito,sans-serif}
+h1,nav{font-family:MyTitle,Carlito,sans-serif}
+h2,.big{font-family:MyBig,MyText,Carlito,sans-serif;font-size:30px}
+.line small,.key,footer{font-family:MySmall,MyText,sans-serif}
+/* no scrollbar under the top line (it still scrolls) */
+#metro .line{scrollbar-width:none}
+#metro .line::-webkit-scrollbar{display:none}
+/* custom grid on project pages */
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(var(--row),auto);gap:var(--gap)}
+.grid>*{margin:0;min-width:0}
+.grid img,.grid iframe,.grid .missing{width:100%;height:100%;min-height:0;object-fit:cover}
+.grid a{display:block;min-height:0;contain:size}
+@media(max-width:700px){.grid{display:flex;flex-direction:column}.grid a{contain:none}.grid iframe{height:70vh}}
