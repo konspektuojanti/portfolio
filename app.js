@@ -18,7 +18,7 @@ function linked(text) {
   return [...out, text.slice(end)];
 }
 // TEST: a horizontal home line with small pictures, only when the address has ?thumbs
-const THUMBS = new URLSearchParams(location.search).has('thumbs');
+const THUMBS = location.href.includes('?thumbs');
 function thumb(p) {
   const found = window.FILES && !p.noGallery ? folders(p)[0]?.[0] : null;
   const file = found || (p.noGallery ? null : p.blocks.find(b => b.type === 'gallery')?.files?.[0]);
