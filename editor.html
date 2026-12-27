@@ -1,0 +1,145 @@
+<!doctype html><meta charset="utf-8"><title>site editor</title>
+<style>
+body{margin:0;font:15px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:440px 1fr;height:100vh;cursor:auto}
+#side{overflow:auto;padding:16px;border-right:2px solid #8c3e15}
+label{display:block;margin:10px 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:4px}
+button{font:inherit;padding:4px 10px;cursor:pointer}textarea{height:160px}
+iframe{width:100%;height:100%;border:0}
+#pics{display:flex;flex-wrap:wrap;gap:6px;min-height:90px;border:2px dashed #8c3e15;padding:6px}
+#pics div{width:92px;text-align:center}#pics img{width:92px;height:70px;object-fit:cover}#pics button{padding:0 6px}
+#board{display:grid;gap:3px;grid-auto-rows:14px;min-height:220px;align-content:start;outline:1px dashed #999}
+.box{position:relative;background:#eee8e2;border:2px solid #8c3e15;font-size:11px;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.box i{position:absolute;right:0;bottom:0;width:12px;height:12px;background:#8c3e15;cursor:nwse-resize}
+</style>
+<div id="side">
+<p><button id="open">1. open site folder</button> <button id="save" disabled>2. save</button> <span id="msg">Use Chrome or Edge.</span></p>
+<div id="form" hidden>
+<label>project <select id="pick"></select></label><button id="add">+ new project</button>
+<label>title <input id="title"></label>
+<label>date <input id="date" placeholder="2026 08-09"></label>
+<label>type <select id="type"><option value="e">exhibition / event</option><option value="a">artwork</option><option value="p">bigger project</option><option value="ae">artwork + exhibition</option><option value="o">other</option></select></label>
+<label><input id="minor" type="checkbox"> less important (smaller)</label>
+<label>description <textarea id="text"></textarea></label>
+<label>video links, one per line <textarea id="videos" style="height:50px"></textarea></label>
+<p>Pictures: drop files here. Arrows change the order. Picture changes save at once.</p>
+<div id="pics"></div>
+<p>Grid: drag to move, pull the corner to resize.</p>
+<label><input id="own" type="checkbox"> this grid only for this project</label>
+<div id="board"></div>
+</div></div>
+<iframe id="view" title="preview"></iframe>
+<script>
+const $ = id => document.getElementById(id);
+let root, SITE, p, shown = [], dirty = false;
+const say = t => $('msg').textContent = t;
+const dir = async (path, create = true) => { let d = root; for (const n of path.split('/')) d = await d.getDirectoryHandle(n, { create }); return d; };
+const read = async (d, name) => { try { return await (await (await d.getFileHandle(name)).getFile()).text(); } catch { return null; } };
+const write = async (d, name, data) => { const w = await (await d.getFileHandle(name, { create: true })).createWritable(); await w.write(data); await w.close(); };
+const preview = () => $('view').src = 'index.html?editing=' + Date.now() + '#/p/' + p.id;
+
+$('open').onclick = async () => {
+  if (!window.showDirectoryPicker) return say('This browser cannot do it. Use Chrome or Edge.');
+  try {
+    root = await showDirectoryPicker({ mode: 'readwrite' });
+    const code = await read(root, 'content.js');
+    if (!code) return say('No content.js here. Pick your site folder.');
+    SITE = new Function(code + '\n;return SITE')();
+    await write(root, 'content.backup.js', code);
+    list(); $('form').hidden = false; $('save').disabled = false; say('');
+    await load(SITE.projects[0].id);
+  } catch (e) { say('Could not open: ' + e.message); }
+};
+const list = () => $('pick').replaceChildren(...SITE.projects.map(x => new Option(x.title, x.id)));
+async function load(id) {
+  p = SITE.projects.find(x => x.id === id); $('pick').value = id;
+  for (const k of ['title', 'date', 'type']) $(k).value = p[k];
+  $('minor').checked = !!p.minor; $('own').checked = !!p.layout;
+  const file = await read(await dir('texts'), id + '.txt');
+  $('text').value = file ?? p.blocks.filter(b => b.type === 'text').map(b => b.text).join('\n\n');
+  $('videos').value = p.blocks.filter(b => b.type === 'video').map(b => b.url).join('\n');
+  dirty = false; board(); await pictures(); preview();
+}
+async function save() {
+  Object.assign(p, { title: $('title').value, date: $('date').value, type: $('type').value, minor: $('minor').checked || undefined });
+  const text = $('text').value;
+  p.blocks = [{ type: 'text', text }, { type: 'gallery', files: shown.map(x => x.name) },
+    ...$('videos').value.split('\n').map(u => u.trim()).filter(Boolean).map(url => ({ type: 'video', url })),
+    ...p.blocks.filter(b => b.type === 'page')];
+  await write(await dir('texts'), p.id + '.txt', text);
+  await write(root, 'content.js', '// Saved by editor.html\nconst SITE = ' + JSON.stringify(SITE, null, 2) + ';\n');
+  dirty = false; say('saved'); list(); $('pick').value = p.id; preview();
+}
+$('save').onclick = () => save().catch(e => say('Not saved: ' + e.message));
+$('form').addEventListener('input', () => { dirty = true; say('not saved yet'); });
+$('pick').onchange = async () => { const id = $('pick').value; if (dirty) await save(); await load(id); };
+$('add').onclick = async () => {
+  const title = prompt('Title of the new project'); if (!title) return;
+  let id = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+  while (SITE.projects.some(x => x.id === id)) id += '-2';
+  if (dirty) await save();
+  SITE.projects.unshift({ id, type: 'a', title, date: String(new Date().getFullYear()), blocks: [] });
+  list(); await load(id); await save();
+};
+// pictures
+async function pictures() {
+  const d = await dir('images/' + p.id); shown = [];
+  for await (const h of d.values()) if (h.kind === 'file' && /\.(jpe?g|png|gif|webp)$/i.test(h.name)) shown.push({ name: h.name, file: await h.getFile() });
+  shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  $('pics').replaceChildren(...shown.map((x, i) => {
+    const n = document.createElement('div'), img = new Image(); img.src = URL.createObjectURL(x.file); img.title = x.name;
+    const btn = (t, f) => Object.assign(document.createElement('button'), { type: 'button', textContent: t, onclick: f });
+    n.append(img, btn('‹', () => move(i, -1)), btn('×', () => remove(i)), btn('›', () => move(i, 1)));
+    return n;
+  }));
+}
+// jpg, at most 2000 px, so the site stays light
+async function toJpg(blob) {
+  const img = await createImageBitmap(blob), k = Math.min(1, 2000 / Math.max(img.width, img.height));
+  if (blob.type === 'image/jpeg' && k === 1 && blob.size < 1e6) return blob;
+  const c = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k }), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(done => c.toBlob(done, 'image/jpeg', .85));
+}
+// write all pictures again as 1.jpg, 2.jpg ... in the new order
+async function renumber(files) {
+  say('working…');
+  const ready = [];
+  for (const f of files) ready.push(await toJpg(new Blob([await f.arrayBuffer()], { type: f.type })));
+  const d = await dir('images/' + p.id);
+  for (const x of shown) await d.removeEntry(x.name);
+  for (let i = 0; i < ready.length; i++) await write(d, `${i + 1}.jpg`, ready[i]);
+  await pictures(); await save();
+}
+const move = (i, by) => { const f = shown.map(x => x.file), j = i + by; if (f[j]) { [f[i], f[j]] = [f[j], f[i]]; renumber(f).catch(e => say(e.message)); } };
+async function remove(i) {
+  if (!confirm('Remove this picture? A copy goes to the folder "removed".')) return;
+  await write(await dir('removed'), `${p.id}-${Date.now()}-${shown[i].name}`, await shown[i].file.arrayBuffer());
+  await renumber(shown.filter((_, n) => n !== i).map(x => x.file));
+}
+$('pics').ondragover = e => e.preventDefault();
+$('pics').ondrop = e => { e.preventDefault(); renumber([...shown.map(x => x.file), ...[...e.dataTransfer.files].filter(f => /image\/(jpeg|png|webp|gif)/.test(f.type))]).catch(err => say(err.message)); };
+// grid
+function board() {
+  const g = p.layout || SITE.layout, b = $('board'); if (!g) return b.replaceChildren();
+  b.style.gridTemplateColumns = `repeat(${g.cols},minmax(0,1fr))`;
+  b.replaceChildren(...g.boxes.map(box => {
+    const n = document.createElement('div'); n.className = 'box'; n.innerHTML = (box.type === 'image' ? 'picture' : box.type) + '<i></i>';
+    const place = () => { n.style.gridColumn = `${box.x + 1} / span ${box.w}`; n.style.gridRow = `${box.y + 1} / span ${box.h}`; };
+    place();
+    n.onpointerdown = e => {
+      e.preventDefault();
+      const size = e.target.tagName === 'I', s = { ...box }, cw = b.clientWidth / g.cols;
+      onpointermove = m => {
+        const dx = Math.round((m.clientX - e.clientX) / cw), dy = Math.round((m.clientY - e.clientY) / 17);
+        if (size) { box.w = Math.max(1, Math.min(g.cols - box.x, s.w + dx)); box.h = Math.max(1, s.h + dy); }
+        else { box.x = Math.max(0, Math.min(g.cols - box.w, s.x + dx)); box.y = Math.max(0, s.y + dy); }
+        place();
+      };
+      onpointerup = () => { onpointermove = onpointerup = null; save(); };
+    };
+    return n;
+  }));
+}
+$('own').onchange = () => { if ($('own').checked) p.layout = structuredClone(SITE.layout); else delete p.layout; board(); save(); };
+onbeforeunload = e => { if (dirty) e.preventDefault(); };
+</script>

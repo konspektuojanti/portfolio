@@ -1,0 +1,13 @@
+On Tuesday 25 August at 6 pm, the Asaba art space (Gerosios Vilties g. 5, Vilnius) have hosted the presentation of Emilija Zak’s summer internship research project, in the form of an open studio entitled "analog to digital", supervised by Dr. Vygintas Orlovas.
+
+wind, transformed into numbers, representing volts. sensation of heat or cold, measured by thermometers and hygrometers in a locked white wooden cabinet, whilst six more thermometers buried underground measure the earth’s temperature. weather observers telling their own stories, working with instruments that are no longer in use but still exist somewhere, or with new ones created on the basis of those very instruments. journeys here and there, searching for where that connection between people and weather conditions occurs, where the link lies between cold, raw data and its translation into a more tangible form for people.
+i sought out these connections during july and august, travelling between weather stations across Lithuania, speaking with a forecaster, pilots, weather station observers and technicians, and constructing my own weather station, the data from which i am attempting to convert into sound.
+
+* means analog to digital conversion in pure data programming language (adc~), Lithuanian name means transformed into numbers / turned into sound
+
+acknowledgements: Vilnius Academy of Arts, the Lithuanian Science Council, ASABA Space, Lithuanian Hydrometeorological Service;
+Vygintas Orlovas, Agnė Kaminskienė and the entire VAA Projects Department;
+photographer Anna Chostegian;
+Gabrielė Gervickaitė, Saulė Elena Jurgelytė, Vilius Juozapas Vingras, Arūnė Baronaitė, Rūta Spelskytė, Giedrius Satkūnas, Milda Trimakaitė, Goda Šimulynaitė and Dija Vaičikauskaitė;
+the LHMT staff: Gytis Valaika, Viktorija Čėglienė, Vitas Laurynaitis, Lena Klyukina, Ramutė Bučinskienė and Ineta Balčiauskytė;
+pilots: Aleksi Linden and Julija Jeršova.

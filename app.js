@@ -100,6 +100,15 @@ function video(p, url) {
   const src = yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}` : vm ? `https://player.vimeo.com/video/${vm[1]}${vm[2] ? '?h=' + vm[2] : ''}` : url;
   return el('iframe', { src, title: p.title + ', video', className: 'video', allow: 'fullscreen; picture-in-picture', allowFullscreen: true });
 }
+// texts/<id>.txt replaces the text in content.js (works online, not when double-clicking index.html)
+const txt = {};
+function ownText(id) {
+  if (id in txt) return txt[id];
+  txt[id] = '';
+  fetch(`texts/${id}.txt`, { cache: 'no-cache' }).then(r => r.ok ? r.text() : '')
+    .then(t => { if (t.trim()) { txt[id] = t.trim(); render(); } }).catch(() => {});
+  return '';
+}
 function gridded(p, g) {
   let groups = folders(p);
   if (!groups.length) {
@@ -107,7 +116,8 @@ function gridded(p, g) {
     groups = [listed.length ? listed : ['1.jpg']];
   }
   const sliders = groups.map(names => slider(p, names.map(file => ({ file }))));
-  const texts = p.blocks.filter(b => b.type === 'text'), frames = p.blocks.filter(b => b.type === 'page' || b.type === 'video');
+  const own = ownText(p.id);
+  const texts = own ? [{ type: 'text', text: own }] : p.blocks.filter(b => b.type === 'text'), frames = p.blocks.filter(b => b.type === 'page' || b.type === 'video');
   const sorted = [...g.boxes].sort((a, b) => a.y - b.y || a.x - b.x);
   const textBoxes = sorted.filter(b => b.type === 'text');
   const titleBox = textBoxes.length > 1 ? textBoxes[0] : null, descBox = textBoxes.find(b => b !== titleBox);
@@ -119,6 +129,21 @@ function gridded(p, g) {
     if (box.type === 'page' && frames.length) return put(box, block(p, frames.shift()));
     return '';
   });
+  // name and first gallery share one column, so a long description can't push the picture down
+  const imageBox = sorted.find(b => b.type === 'image');
+  const t = nodes[sorted.indexOf(titleBox)], s = nodes[sorted.indexOf(imageBox)];
+  if (t && s && imageBox.y >= titleBox.y + titleBox.h) {
+    const x = Math.min(titleBox.x, imageBox.x), w = Math.max(titleBox.x + titleBox.w, imageBox.x + imageBox.w) - x;
+    const indent = n => `calc((100% + ${g.gap}px) * ${n} / ${w})`;
+    t.className = 'name';
+    t.style.marginLeft = indent(titleBox.x - x);
+    s.style.marginLeft = indent(imageBox.x - x);
+    s.style.width = `calc((100% + ${g.gap}px) * ${imageBox.w} / ${w} - ${g.gap}px)`;
+    s.style.setProperty('--pic', `${imageBox.h * g.row + (imageBox.h - 1) * g.gap}px`);
+    const stack = put({ x, w, y: titleBox.y, h: imageBox.y + imageBox.h - titleBox.y }, el('div', { className: 'stack' }, t, s));
+    nodes[sorted.indexOf(titleBox)] = stack;
+    nodes[sorted.indexOf(imageBox)] = '';
+  }
   const grid = el('div', { className: 'grid' }, ...nodes);
   grid.style.cssText = `--cols:${g.cols};--row:${g.row}px;--gap:${g.gap}px`;
   // anything without a box goes underneath
@@ -134,7 +159,7 @@ function render() {
     map = p.type;
     parts = p.layout || SITE.layout ? gridded(p, p.layout || SITE.layout)
       : [el('h1', {}, p.title), el('p', {}, p.date), ...p.blocks.map(b => block(p, b))];
-  } else if (kind === 'cv') { map = 'o'; parts = [el('h1', {}, 'cv'), el('p', {}, SITE.cv)]; }
+  } else if (kind === 'cv') { map = 'o'; parts = [el('h1', {}, 'cv'), el('p', {}, ownText('cv') || SITE.cv)]; }
   else parts = [key(), line()];
   document.body.className = 't-' + map;
   const arrow = (text, label, d) => el('button', { type: 'button', className: 'arrow', textContent: text, ariaLabel: label,

@@ -1,0 +1,13 @@
+shown in solo exhibition "travels and wanders" at the VDA gallery "Artifex", Vilnius.
+
+Travelling on a ferry, and watching the wind blow the waves, I kept thinking. There are all kinds of waves. 
+There are sound, light and sea waves. 
+
+How they blend with each other? How can they be combined? How can they converge with each other?
+
+I cannot answer these questions, but I made a try putting sound, light and sea waves together through the help of Blender.
+
+I tried to work with real sound from a video recording with waves (side A) as well as with heavily edited sea wave sound (side B).
+
+Recorded sound was processed in Audacity.
+The waves react to the audio in Blender.

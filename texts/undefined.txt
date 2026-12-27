@@ -1,0 +1,15 @@
+
+Image always has potential. Potential to fade out, potential to appear and dissapear.
+
+How do we make the image still legible, but barely understandable?
+
+I found myself dwelling in such thoughts from the first time after a long while using a 2000s digital camera, which has low quality (little amount of pixels).
+
+I found ASCII art to be excellent for trying out the phenomena.
+The image is translated into ASCII art in real time.
+
+It is not possible to record video (the button does not work).
+
+the name part “undefined” comes from computer value of “undefined” when it cannot read the light value in webcam.
+
+https://test240905w.netlify.app

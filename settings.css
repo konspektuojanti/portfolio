@@ -1,0 +1,34 @@
+/* FONTS AND SIZES: change the values, save, refresh. */
+:root{
+  /* fonts to choose from: MyTitle, MyBig, MyText, MySmall, Carlito, Georgia, monospace */
+  --title-font: MyTitle;
+  --text-font: MyText;
+  --caption-font: MySmall;
+
+  --title-size: 36px;
+  --text-size: 15px;      /* only the descriptions and CV */
+  --menu-size: 22px;
+  --line-size: 14px;      /* the top line on project pages */
+  --caption-size: 18px;   /* dates, footer */
+}
+
+/* to add a new font: put the file in fonts/, then copy these lines, remove the comment marks and rename
+@font-face{font-family:NewFont;src:url(fonts/newfont.ttf)}
+*/
+
+/* ---------- no need to change anything below ---------- */
+h1{font-family:var(--title-font),Carlito,sans-serif;font-size:var(--title-size)}
+body{font-family:var(--text-font),Carlito,sans-serif;font-size:18px}
+main p:not(.key):not(.big){font-size:var(--text-size)}
+.big{font-size:30px}
+nav{font-family:var(--title-font),Carlito,sans-serif;font-size:var(--menu-size)}
+.line small,.line .minor{font-size:var(--caption-size)}
+.line .minor{font-size:14px}
+#metro li,#metro li small,#metro li.minor{font-size:var(--line-size)}
+h1 small,.name small,.line small,.key,footer{font-family:var(--caption-font),var(--text-font),sans-serif}
+h1 small,.name small,footer{font-size:var(--caption-size)}
+/* pictures sit right under the title */
+.grid>.stack{align-self:start;min-width:0}
+.stack>.name{margin-bottom:8px}
+.grid .stack>.slider{height:var(--pic)}
+@media(max-width:700px){.grid .stack>.slider{height:70vw}}

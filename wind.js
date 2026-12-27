@@ -1,6 +1,9 @@
 // The cursor is your wind barb, turned by the live wind direction in Helsinki (FMI open data).
 // The station end of the drawing is the clicking point.
-if (matchMedia('(pointer: fine)').matches) {
+// in the editor's preview: ordinary mouse arrow, no wind cursor
+const editing = location.search.includes('editing');
+if (editing) document.head.insertAdjacentHTML('beforeend', '<style>*{cursor:auto!important}a,button{cursor:pointer!important}</style>');
+if (!editing && matchMedia('(pointer: fine)').matches) {
   const cur = document.createElement('img');
   cur.src = 'cursor.png'; cur.alt = ''; cur.className = 'custom-cursor';
   document.body.append(cur);

@@ -1,0 +1,6 @@
+shown in solo exhibition "travels and wanders" at the VDA gallery "Artifex", Vilnius.
+2025 01 21 - 02 07
+
+a compass that responds to real-time wind direction data from eismoinfo.lt.
+
+Raspberry Pi checks every minute to see if there is any new data on eismoinfo.lt. When new data appears, it takes the wind direction data from eismoinfo and converts it into degrees. It then transmits it to a magnet on the axis. The axis is set to zero degrees and then rotated in the desired direction.The process runs 24/7 during the exhibition.
