@@ -25,7 +25,7 @@ let lut = [], img, W, H;
 function palette() {
   const stops = getComputedStyle(document.body).getPropertyValue('--g').split(',')
     .map(h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16)));
-  lut = Array.from({ length: 256 }, (_, n) => {
+  return Array.from({ length: 256 }, (_, n) => {
     // soft bands, like the contour steps on a chart
     const p = Math.floor(n / 256 * 28) / 27 * (stops.length - 1);
     const i = Math.min(stops.length - 2, Math.floor(p)), f = p - i;
@@ -42,10 +42,25 @@ function draw() {
   cx.putImageData(img, 0, 0);
 }
 function tick(now) {
-  if (now - last > 80) { last = now; t += .006; draw(); }
+  if (now - last > 80) {
+    if (document.querySelector('.zoom-view.on')) return requestAnimationFrame(tick); // rest while a picture is open
+    last = now; t += .002 + .0012 * Math.min(window.windSpeed ?? 3.3, 15); // faster on windy days
+    if (next) { // melt from the old colours into the new ones
+      const k = Math.min(1, (now - since) / 2500);
+      lut = prev.map((c, i) => c.map((v, j) => v + (next[i][j] - v) * k));
+      if (k === 1) next = null;
+    }
+    draw();
+  }
   requestAnimationFrame(tick);
 }
-palette(); size();
+lut = palette(); size();
 addEventListener('resize', size);
-addEventListener('hashchange', () => { palette(); draw(); });
+let prev, next = null, since = 0;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('hashchange', () => {
+  if (still) { lut = palette(); draw(); return; }
+  prev = lut; next = palette(); since = performance.now();
+  document.getElementById('view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-in' });
+});
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
