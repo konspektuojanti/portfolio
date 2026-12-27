@@ -35,7 +35,9 @@ function across(list) {
   l.classList.add('across');
   // the mouse wheel moves along the line; at either end it scrolls the page as usual
   l.addEventListener('wheel', e => { const x = l.scrollLeft; l.scrollLeft += e.deltaY; if (l.scrollLeft !== x) e.preventDefault(); }, { passive: false });
-  return l;
+  const arrow = (text, label, d) => el('button', { type: 'button', className: 'arrow', textContent: text, ariaLabel: label,
+    onclick: () => l.scrollBy({ left: d * l.clientWidth * .7, behavior: 'smooth' }) });
+  return el('div', { className: 'across-wrap' }, arrow('‹', 'newer projects', -1), l, arrow('›', 'older projects', 1));
 }
 // newer / older links under a project (shown on phones only)
 function pager(p) {
@@ -216,7 +218,7 @@ function render() {
     parts = p.layout || SITE.layout ? gridded(p, p.layout || SITE.layout)
       : [el('h1', {}, p.title), el('p', {}, p.date), ...p.blocks.map(b => block(p, b))];
   } else if (kind === 'cv') { map = 'o'; parts = [el('h1', {}, 'cv'), el('p', {}, ...linked(ownText('cv') || SITE.cv))]; }
-  else { const list = sorted.filter(p => matches(p, filter)); parts = [key(), THUMBS ? across(list) : line(null, list)]; }
+  else { const list = sorted.filter(p => matches(p, filter)); parts = [key(), THUMBS && !matchMedia('(max-width:700px)').matches ? across(list) : line(null, list, THUMBS)]; }
   document.body.className = 't-' + map;
   const arrow = (text, label, d) => el('button', { type: 'button', className: 'arrow', textContent: text, ariaLabel: label,
     onclick: () => { const l = metro.querySelector('.line'); l.scrollBy({ left: d * l.clientWidth * .7, behavior: 'smooth' }); } });

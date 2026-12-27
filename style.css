@@ -131,12 +131,15 @@ h1 small,nav{font-size:18px}
 /* links inside texts */
 a.out{text-decoration:underline;overflow-wrap:anywhere}
 /* test: horizontal home line with thumbnails (?thumbs). Stations alternate above and below. */
-main .line.across{display:flex;overflow-x:auto;padding-bottom:8px}
-main .line.across li{flex:0 0 170px;width:auto;height:470px;margin:0;padding:0;text-align:center}
-main .line.across li::before{top:207px;bottom:auto;left:0;right:0;width:auto;height:6px}
-main .line.across li::after{top:199px;left:calc(50% - 11px);right:auto}
-.across li a{position:absolute;left:8px;right:8px;bottom:236px}
-.across li:nth-child(even) a{bottom:auto;top:236px}
+.across-wrap{display:flex;align-items:center;gap:6px}
+main .line.across{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.line.across::-webkit-scrollbar{display:none}
+main .line.across li{flex:0 0 170px;width:auto;height:540px;margin:0;padding:0;text-align:center}
+main .line.across li::before{top:267px;bottom:auto;left:0;right:0;width:auto;height:6px}
+main .line.across li::after{top:259px;left:calc(50% - 11px);right:auto}
+/* upper stations end a row above the line, lower ones start just under it */
+.across li a{position:absolute;left:8px;right:8px;bottom:330px}
+.across li:nth-child(even) a{bottom:auto;top:294px}
 .across img.thumb{width:100%;aspect-ratio:3/2;object-fit:cover;margin-top:6px}
 /* newer / older: phones only */
 .pager{display:none}
@@ -145,4 +148,12 @@ main .line.across li::after{top:199px;left:calc(50% - 11px);right:auto}
  .pager a{max-width:48%;font-size:15px}.pager small{display:block;font-weight:400}.pager .older{margin-left:auto;text-align:right}
  /* title, pictures and text share one left edge */
  .grid .stack>*{margin-left:0!important;width:100%!important}
+}
+/* ?thumbs on phones: the usual vertical line, with pictures */
+@media(max-width:700px){main .line img.thumb{width:180px;max-width:100%;aspect-ratio:3/2;object-fit:cover;margin:6px 0 0}}
+/* phone: keep every station on the one line at the left (the even ones used to stay on the right) */
+@media(max-width:700px){
+ main .line:not(.across) li:nth-child(even){margin:0;padding:0 0 26px 34px;text-align:left}
+ main .line:not(.across) li:nth-child(even)::before{left:8px;right:auto}
+ main .line:not(.across) li:nth-child(even)::after{left:0;right:auto}
 }
