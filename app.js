@@ -3,11 +3,59 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const TYPES = { e: 'exhibition / event', a: 'artwork', p: 'bigger project', o: 'other' };
 // newest first, by the start date
 const start = p => p.date.slice(0, 7).replace('-2', ' 12');
-const sorted = [...SITE.projects].sort((a, b) => start(b).localeCompare(start(a)));
-const line = current => el('ol', { className: 'line' }, ...sorted.map(p =>
+// "hidden": true in content.js keeps a project off the site
+const sorted = SITE.projects.filter(p => !p.hidden).sort((a, b) => start(b).localeCompare(start(a)));
+// web addresses in texts become links; [a short name](https://...) shows only the name
+const LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|((?:https?:\/\/|www\.)[^\s<>"“”]+|\b[\w-]+(?:\.[\w-]+)*\.(?:lt|com|app|org|net)\/[^\s<>"“”]*)/g;
+function linked(text) {
+  const out = []; let end = 0;
+  for (const m of text.matchAll(LINK)) {
+    let [all, label, href, bare] = m;
+    if (bare) { bare = bare.replace(/[.,;:!?)\]]+$/, ''); all = label = bare; href = bare.startsWith('http') ? bare : 'https://' + bare; }
+    out.push(text.slice(end, m.index), el('a', { href, textContent: label, target: '_blank', rel: 'noopener', className: 'out' }));
+    end = m.index + all.length;
+  }
+  return [...out, text.slice(end)];
+}
+// TEST: a horizontal home line with small pictures, only when the address has ?thumbs
+const THUMBS = new URLSearchParams(location.search).has('thumbs');
+function thumb(p) {
+  const found = window.FILES && !p.noGallery ? folders(p)[0]?.[0] : null;
+  const file = found || (p.noGallery ? null : p.blocks.find(b => b.type === 'gallery')?.files?.[0]);
+  const yt = p.blocks.find(b => b.type === 'video')?.url.match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/);
+  const src = file ? `images/${p.id}/${file.split('/').map(encodeURIComponent).join('/')}`
+    : yt ? `https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg` : null;
+  if (!src) return '';
+  const img = el('img', { src, alt: '', loading: 'lazy', className: 'thumb' });
+  img.onerror = () => img.remove();
+  return img;
+}
+function across(list) {
+  const l = line(null, list, true);
+  l.classList.add('across');
+  // the mouse wheel moves along the line; at either end it scrolls the page as usual
+  l.addEventListener('wheel', e => { const x = l.scrollLeft; l.scrollLeft += e.deltaY; if (l.scrollLeft !== x) e.preventDefault(); }, { passive: false });
+  return l;
+}
+// newer / older links under a project (shown on phones only)
+function pager(p) {
+  const i = sorted.indexOf(p);
+  const link = (q, text, cls) => q ? el('a', { href: '#/p/' + q.id, className: cls }, el('small', {}, text), q.title) : '';
+  return el('div', { className: 'pager' }, link(sorted[i - 1], '← newer', 'newer'), link(sorted[i + 1], 'older →', 'older'));
+}
+const line = (current, list = sorted, pictures = false) => el('ol', { className: 'line' }, ...list.map(p =>
   el('li', { className: `t-${p.type}${p.minor ? ' minor' : ''}` },
-    el('a', { href: '#/p/' + p.id, className: p.id === current ? 'here' : '' }, p.title, el('small', {}, p.date)))));
-const key = () => el('p', { className: 'key' }, ...Object.entries(TYPES).map(([t, name]) => el('span', { className: 't-' + t }, name)));
+    el('a', { href: '#/p/' + p.id, className: p.id === current ? 'here' : '' }, p.title, el('small', {}, p.date), pictures ? thumb(p) : ''))));
+// filter buttons on the home page; click the chosen one again (or "all") to show everything
+let filter = '';
+const matches = (p, t) => !t || p.type.includes(t); // "ae" counts as artwork and as exhibition
+const key = () => el('p', { className: 'key' },
+  ...[['', 'all'], ...Object.entries(TYPES).filter(([t]) => sorted.some(p => matches(p, t)))].map(([t, name]) => {
+    const b = el('button', { type: 'button', className: t ? 't-' + t : '', textContent: name,
+      onclick: () => { filter = filter === t ? '' : t; const y = scrollY; render(); scrollTo(0, y); } });
+    b.setAttribute('aria-pressed', filter === t);
+    return b;
+  }));
 // Large gallery: opens on hover (or tap), has the arrows, closes when the mouse leaves it.
 const big = el('img', { alt: '' }), count = el('span');
 let set = [], at = 0, wait, closedAt = 0;
@@ -42,7 +90,7 @@ function picture(p, file) {
   return a;
 }
 const block = (p, b) =>
-  b.type === 'text' ? el('p', { className: b.big ? 'big' : '' }, b.text) :
+  b.type === 'text' ? el('p', { className: b.big ? 'big' : '' }, ...linked(b.text)) :
   b.type === 'image' ? el('figure', {}, picture(p, b.file)) :
   b.type === 'gallery' ? el('div', { className: 'gallery' }, ...b.files.map(f => picture(p, f))) :
   b.type === 'video' ? video(p, b.url) :
@@ -110,8 +158,8 @@ function ownText(id) {
   return '';
 }
 function gridded(p, g) {
-  let groups = folders(p);
-  if (!groups.length) {
+  let groups = p.noGallery ? [] : folders(p);
+  if (!groups.length && !p.noGallery) {
     const listed = p.blocks.flatMap(b => b.type === 'gallery' ? b.files || [] : b.type === 'image' ? [b.file] : []);
     groups = [listed.length ? listed : ['1.jpg']];
   }
@@ -122,9 +170,14 @@ function gridded(p, g) {
   const textBoxes = sorted.filter(b => b.type === 'text');
   const titleBox = textBoxes.length > 1 ? textBoxes[0] : null, descBox = textBoxes.find(b => b !== titleBox);
   const put = (box, node) => { node.style.gridColumn = `${box.x + 1} / span ${box.w}`; node.style.gridRow = `${box.y + 1} / span ${box.h}`; return node; };
+  // video-only projects: the videos take the gallery's place
+  const videos = p.noGallery ? el('div', { className: 'videos' }, ...frames.filter(b => b.type === 'video').map(b => block(p, b))) : null;
+  if (videos) frames.splice(0, frames.length, ...frames.filter(b => b.type !== 'video'));
+  let placed = false;
   const nodes = sorted.map(box => {
     if (box === titleBox) return put(box, el('div', {}, el('h1', {}, p.title), el('small', {}, p.date)));
     if (box === descBox) return put(box, el('div', {}, ...texts.map(b => block(p, b))));
+    if (box.type === 'image' && videos && !placed) { placed = true; return put(box, videos); }
     if (box.type === 'image' && sliders.length) return put(box, sliders.shift());
     if (box.type === 'page' && frames.length) return put(box, block(p, frames.shift()));
     return '';
@@ -140,7 +193,10 @@ function gridded(p, g) {
     s.style.marginLeft = indent(imageBox.x - x);
     s.style.width = `calc((100% + ${g.gap}px) * ${imageBox.w} / ${w} - ${g.gap}px)`;
     s.style.setProperty('--pic', `${imageBox.h * g.row + (imageBox.h - 1) * g.gap}px`);
-    const stack = put({ x, w, y: titleBox.y, h: imageBox.y + imageBox.h - titleBox.y }, el('div', { className: 'stack' }, t, s));
+    // a second gallery (images/<id>/2/) goes right under the first one
+    const more = videos ? [] : sliders.splice(0);
+    for (const m of more) { m.style.cssText = s.style.cssText; m.style.gridColumn = m.style.gridRow = ''; }
+    const stack = put({ x, w, y: titleBox.y, h: imageBox.y + imageBox.h - titleBox.y }, el('div', { className: 'stack' }, t, s, ...more));
     nodes[sorted.indexOf(titleBox)] = stack;
     nodes[sorted.indexOf(imageBox)] = '';
   }
@@ -153,19 +209,19 @@ function gridded(p, g) {
 }
 function render() {
   const [, kind, id] = location.hash.split('/');
-  const p = SITE.projects.find(x => x.id === id);
+  const p = sorted.find(x => x.id === id);
   let parts, map = 'home';
   if (kind === 'p' && p) {
     map = p.type;
     parts = p.layout || SITE.layout ? gridded(p, p.layout || SITE.layout)
       : [el('h1', {}, p.title), el('p', {}, p.date), ...p.blocks.map(b => block(p, b))];
-  } else if (kind === 'cv') { map = 'o'; parts = [el('h1', {}, 'cv'), el('p', {}, ownText('cv') || SITE.cv)]; }
-  else parts = [key(), line()];
+  } else if (kind === 'cv') { map = 'o'; parts = [el('h1', {}, 'cv'), el('p', {}, ...linked(ownText('cv') || SITE.cv))]; }
+  else { const list = sorted.filter(p => matches(p, filter)); parts = [key(), THUMBS ? across(list) : line(null, list)]; }
   document.body.className = 't-' + map;
   const arrow = (text, label, d) => el('button', { type: 'button', className: 'arrow', textContent: text, ariaLabel: label,
     onclick: () => { const l = metro.querySelector('.line'); l.scrollBy({ left: d * l.clientWidth * .7, behavior: 'smooth' }); } });
   metro.replaceChildren(...(map === 'home' ? [] : [arrow('‹', 'newer projects', -1), line(id), arrow('›', 'older projects', 1)]));
-  view.replaceChildren(...parts);
+  view.replaceChildren(...parts, ...(kind === 'p' && p ? [pager(p)] : []));
   scrollTo(0, 0);
   const here = metro.querySelector('.here');
   if (here) here.closest('ol').scrollLeft = here.parentNode.offsetLeft - innerWidth / 2;

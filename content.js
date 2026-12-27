@@ -173,7 +173,8 @@ const SITE = {
           "type": "gallery",
           "files": []
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "between-the-streets",
@@ -252,14 +253,11 @@ const SITE = {
           "text": "(lady in the beginning asks the train inspector:\nsorry! could you please tell me when is the earliest train leaving from Vilnius, (...) it's hard to leave from there?)\n\nplaces happen to be different\nand yet, we find the same things \nand same questions in them\nthe lines meet and dissapear"
         },
         {
-          "type": "gallery",
-          "files": []
-        },
-        {
           "type": "video",
           "url": "https://youtu.be/gQa2R2khvMM"
         }
-      ]
+      ],
+      "noGallery": true
     },
     {
       "id": "travels-and-wanders",
@@ -304,7 +302,7 @@ const SITE = {
     },
     {
       "id": "catching-winds",
-      "type": "o",
+      "type": "a",
       "title": "catching winds",
       "date": "2024 10",
       "blocks": [
@@ -313,14 +311,11 @@ const SITE = {
           "text": "walking around the city\ntrying to cath the wind\nby observing every little detail\nthat was moved by wind"
         },
         {
-          "type": "gallery",
-          "files": []
-        },
-        {
           "type": "video",
           "url": "https://youtu.be/kg4eM37eVLc"
         }
-      ]
+      ],
+      "noGallery": true
     },
     {
       "id": "how-a-mountain-silence-looks-like",
@@ -333,14 +328,11 @@ const SITE = {
           "text": "\"what the silence of the mountain looks like\na snowy peak, maybe, \n\nhow to listen to the unlistenable, \nhow to hear the unheard, \nand if a tree falls in the forest\ndo you hear it fall\nif you are not there?\n\nwords and silences, \nsilence cut-outs, \nletter cut-outs,\nand just like that, in fragments - \nthe sun never sets while we are here\"\n\nThe piece is about a place I hadn't been to at the time, and had yet to go to in the future. I leaned on the fruits of my subconscious using automatic writing and a kind of poetry, as well as fragments and cut-outs of places I had already visited for the visuals and sound. The sound is smoothed out and joined by the dreamy notes of the synthesizer."
         },
         {
-          "type": "gallery",
-          "files": []
-        },
-        {
           "type": "video",
           "url": "https://youtu.be/R2z90kn2K2I"
         }
-      ]
+      ],
+      "noGallery": true
     },
     {
       "id": "windward",
@@ -390,6 +382,10 @@ const SITE = {
             "IMG_5882.JPG",
             "IMG_5884.JPG"
           ]
+        },
+        {
+          "type": "page",
+          "src": "https://www.google.com/maps/d/embed?mid=1yI5Dzlmi4YC93VfUXpvKTfxtIuCuGSY&ehbc=2E312F"
         }
       ]
     },
@@ -450,14 +446,11 @@ const SITE = {
           "text": "a sound-walk from the northest place of Vilnius to its heart in the city center. \n\n04’30”\n\n“lots of planes were flying over our heads\neven if it is almost the end of Vilnius\n\naround Kalvarijos there was pouring rain\nwe hid in the forest under a tree\n\nthe walk was long\nendlessly long”"
         },
         {
-          "type": "gallery",
-          "files": []
-        },
-        {
           "type": "video",
           "url": "https://www.youtube.com/watch?v=iQe7rPXR0qY"
         }
-      ]
+      ],
+      "noGallery": true
     },
     {
       "id": "archive-of-souvenirs",
@@ -503,15 +496,12 @@ const SITE = {
           "text": "an audiovisual experience of overwhelming, yet fascinating city, which never sleeps."
         },
         {
-          "type": "gallery",
-          "files": []
-        },
-        {
           "type": "video",
           "url": "https://youtu.be/nZURQFOBkEs?si=LSYYE20TeNLlwTHt"
         }
       ],
-      "minor": true
+      "minor": true,
+      "noGallery": true
     },
     {
       "id": "fragments-of-journeys",
@@ -549,7 +539,8 @@ const SITE = {
           "type": "gallery",
           "files": []
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "wind-compass",
@@ -583,10 +574,6 @@ const SITE = {
           "text": "shown in solo exhibition \"travels and wanders\" at the VDA gallery \"Artifex\", Vilnius.\n\nTravelling on a ferry, and watching the wind blow the waves, I kept thinking. There are all kinds of waves. \nThere are sound, light and sea waves. \n\nHow they blend with each other? How can they be combined? How can they converge with each other?\n\nI cannot answer these questions, but I made a try putting sound, light and sea waves together through the help of Blender.\n\nI tried to work with real sound from a video recording with waves (side A) as well as with heavily edited sea wave sound (side B).\n\nRecorded sound was processed in Audacity.\nThe waves react to the audio in Blender.\n"
         },
         {
-          "type": "gallery",
-          "files": []
-        },
-        {
           "type": "video",
           "url": "https://youtu.be/faDq0wcJj2I"
         },
@@ -594,7 +581,8 @@ const SITE = {
           "type": "video",
           "url": "https://youtu.be/jgqFDRIwlyo"
         }
-      ]
+      ],
+      "noGallery": true
     },
     {
       "id": "undefined",
